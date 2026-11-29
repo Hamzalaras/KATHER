@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client-js"
-  previewFeatures = ["postgresqlExtensions"]
+  previewFeatures = ["postgresqlExtensions", "views"]
 }
 
 datasource db {
@@ -86,6 +86,7 @@ model Poems {
   quawafi    Quawafi?      @relation(fields: [quafia_id], references: [id])
   poemExplanations PoemExplanations?
   poemAudio  PoemAudio?
+  poemsVerses PoemsVerses[]
 
   @@index([name(ops: raw("gin_trgm_ops"))], map: "idx_poems_name_trgm", type: Gin)
   @@index([poet_id, id])
@@ -111,7 +112,6 @@ model PoemsLines {
   @@unique([poem_id, order])
   @@index([content(ops: raw("gin_trgm_ops"))], map: "idx_poemslines_content_trgm", type: Gin)
   @@index([content_nd(ops: raw("gin_trgm_ops"))], map: "idx_poemslines_content_nd_trgm", type: Gin)
-  @@index([poem_id, order], map: "idx_poemslines_poem_id_order")
   @@index([poet_id, order], map: "idx_poemslines_poet_id_order")
 }
 
@@ -129,6 +129,7 @@ model Poets {
   poemsLines  PoemsLines[]
   eras        Eras?    @relation(fields: [era_id], references: [id])
   countries   Countries? @relation(fields: [country_id], references: [id])
+  poemsVerses PoemsVerses[]
 
   @@index([name_ar(ops: raw("gin_trgm_ops"))], map: "idx_poets_name_ar_trgm", type: Gin)
   @@index([bio(ops: raw("gin_trgm_ops"))], map: "idx_poets_bio_trgm", type: Gin)
@@ -159,4 +160,20 @@ model PoemAudio {
   created_at        DateTime @default(now())
 
   poems             Poems    @relation(fields: [poem_id], references: [id], onDelete: Cascade)
+}
+
+view PoemsVerses {
+  id            Int      @unique
+  verse         String
+  verse_nd      String
+  is_free_verse Boolean
+  poem_id       Int
+  poet_id       Int
+  order         Int
+  created_at    DateTime
+
+  poems         Poems    @relation(fields: [poem_id], references: [id])
+  poets         Poets    @relation(fields: [poet_id], references: [id])
+
+  @@map("poems_verses")
 }
