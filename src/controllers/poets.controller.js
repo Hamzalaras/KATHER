@@ -4,6 +4,7 @@ import { getPoetsList as getPoetsListServices,
          getPoetById as getPoetByIdServices,
          getRandomPoet as getRandomPoetServices,
          getPoetLines as getPoetLinesServices,
+         getPoetVerses as getPoetVersesServices,
         } from '../services/poet.service.js';
 import { NotFoundError } from '../utils/errors/index.js';
 import { ERROR_CODES, NOT_FOUND_MESSAGES } from '../constants/errors.js';
@@ -52,6 +53,7 @@ export const getPoetById = async (req, res) => {
             self: `${req.baseUrl}/${poet_id}`,
             poems: `${req.baseUrl}/${poet_id}/poems`,
             lines: `${req.baseUrl}/${poet_id}/lines`,
+            verses: `${req.baseUrl}/${poet_id}/verses`,
             stats: `${req.baseUrl}/${poet_id}/stats`,
             random: `${req.baseUrl}/random`,
         },
@@ -107,6 +109,7 @@ export const getPoetStats = async (req, res) => {
             poet: `${req.baseUrl}/${poet_id}`,
             poems: `${req.baseUrl}/${poet_id}/poems`,
             lines: `${req.baseUrl}/${poet_id}/lines`,
+            verses: `${req.baseUrl}/${poet_id}/verses`,
         },
     });
 };
@@ -128,6 +131,7 @@ export const getRandomPoet = async (req, res) => {
             poet: `${req.baseUrl}/${result.id}`,
             poems: `${req.baseUrl}/${result.id}/poems`,
             lines: `${req.baseUrl}/${result.id}/lines`,
+            verses: `${req.baseUrl}/${result.id}/verses`,
             stats: `${req.baseUrl}/${result.id}/stats`,
         },
         meta: {
@@ -157,11 +161,43 @@ export const getPoetLines = async (req, res) => {
             self: `${req.baseUrl}/${poet_id}/lines${buildQuery({ limit, offset, sort, lineType: line_type, sort, q })}`,
             next: result.pagination.has_more ? `${req.baseUrl}/${poet_id}/lines${buildQuery({ limit, offset: nextOffset, sort, lineType: line_type, sort, q })}` : null,
             prev: offset > 0 ? `${req.baseUrl}/${poet_id}/lines${buildQuery({ limit, offset: prevOffset, sort, lineType: line_type, sort, q })}` : null,
+            verses: `${req.baseUrl}/${poet_id}/verses`,
             poet: `${req.baseUrl}/${poet_id}`,
         },
         meta: {
             filters: {
                 lineType: line_type,
+                sort,
+                q,
+            },
+        },
+    });
+};
+
+export const getPoetVerses = async (req, res) => {
+    const { poet_id, sort, q, limit, offset } = res.locals.dbParams; 
+    const result = await getPoetVersesServices({ poet_id, sort, q, limit, offset });
+    const nextOffset = offset + limit;
+    const prevOffset = Math.max(offset - limit, 0);
+
+    if (!result) {
+        throw new NotFoundError(NOT_FOUND_MESSAGES.POET, ERROR_CODES.POET_NOT_FOUND);
+    }
+
+    res.json({
+        status: RESPONSE_STATUS.SUCCESS,
+        poet: result.poet,
+        data: result.data,
+        pagination: result.pagination,
+        links: {
+            self: `${req.baseUrl}/${poet_id}/verses${buildQuery({ limit, offset, sort, q })}`,
+            next: result.pagination.has_more ? `${req.baseUrl}/${poet_id}/verses${buildQuery({ limit, offset: nextOffset, sort, q })}` : null,
+            prev: offset > 0 ? `${req.baseUrl}/${poet_id}/verses${buildQuery({ limit, offset: prevOffset, sort, q })}` : null,
+            lines: `${req.baseUrl}/${poet_id}/lines`,
+            poet: `${req.baseUrl}/${poet_id}`,
+        },
+        meta: {
+            filters: {
                 sort,
                 q,
             },

@@ -17,6 +17,11 @@ const POET_ID_SORT = [
     ['-poet_id', { poet_id: 'desc' }],
 ];
 
+const POEM_ID_SORT = [
+    ['poem_id', { poem_id: 'asc' }],
+    ['-poem_id', { poem_id: 'desc' }],
+];
+
 export const POETS_SORT = new Map([
     ...BASIC_SORT,
     ['name_en', { name_en: 'asc' }],
@@ -34,6 +39,12 @@ export const LINES_SORT = new Map([
     ...BASIC_SORT,
     ...ORDER_SORT,
     ...POET_ID_SORT,
-    ['poem_id', { poem_id: 'asc' }],
-    ['-poem_id', { poem_id: 'desc' }],
+    ...POEM_ID_SORT,
+]);
+
+export const VERSES_SORT = new Map([
+    ...BASIC_SORT,
+    ...ORDER_SORT,
+    ...POETS_SORT,
+    ...POEM_ID_SORT,
 ]);

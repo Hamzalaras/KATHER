@@ -2,6 +2,7 @@ export const ENTITY_KEYS = {
 	POETS: 'poets',
 	POEMS: 'poems',
 	POEMS_LINES: 'poemsLines',
+	POEMS_VERSES: 'poemsVerses',
 };
 
 export const GENDERS = new Set([

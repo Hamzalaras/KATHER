@@ -4,11 +4,11 @@ import { randomSkip } from '../utils/randomSkip.js';
 import { ValidationError } from '../utils/errors/ApiError.js';
 import { DEFAULT_COUNT_TTL_SECONDS } from '../constants/cache.js';
 import { ENTITY_KEYS, RELATED_ITEMS_LIMIT } from '../constants/domain.js';
-import { LINES_SORT, POEMS_SORT } from '../constants/sort.js';
-import { POEM_SELECT, LINE_BASE_SELECT, POEM_BASE_SELECT, POEM_EXPLANATION_SELECT, POEM_AUDIO_SELECT } from '../constants/select.js';
-import { mapPoem, mapPoemExplanation, mapPoemBase, mapPoemLineBase, mapPoemAudio } from '../utils/mappers.js';
+import { LINES_SORT, POEMS_SORT, VERSES_SORT } from '../constants/sort.js';
+import { POEM_SELECT, LINE_BASE_SELECT, POEM_BASE_SELECT, POEM_EXPLANATION_SELECT, POEM_AUDIO_SELECT, VERSE_BASE_SELECT } from '../constants/select.js';
+import { mapPoem, mapPoemExplanation, mapPoemBase, mapPoemLineBase, mapPoemAudio, mapPoemVerseBase } from '../utils/mappers.js';
 import { buildPagination } from '../utils/builders/buildMeta.js';
-import { buildPoemWhere, buildLineWhere } from '../utils/builders/buildWhere.js';
+import { buildPoemWhere, buildLineWhere, buildVerseWhere } from '../utils/builders/buildWhere.js';
 import { ERROR_CODES, NOT_FOUND_MESSAGES } from '../constants/errors.js';
 
 export const getPoemsList = async ({ q, limit, offset, meta, sort, ...filters }) => {
@@ -238,5 +238,32 @@ export const getPoemAudio = async (id) => {
     return {
         audio: poem.poemAudio ? mapPoemAudio(poem.poemAudio) : null,
         has_explanation: Boolean(poem.poemExplanations),
+    };
+};
+
+export const getPoemWithVerses = async ({ poem_id, limit, offset, sort, ...filters }) => {
+    const poem = await getPoemById(poem_id);
+
+    if (!poem) return null;
+
+    const versesWhere = buildVerseWhere({ poem_id, ...filters });
+    const totalVerses = await getCachedCount(ENTITY_KEYS.POEMS_VERSES, DEFAULT_COUNT_TTL_SECONDS, versesWhere);
+
+    if (totalVerses !== null && totalVerses > 0 && offset >= totalVerses) {
+        throw new ValidationError(NOT_FOUND_MESSAGES.OFFSET_NOT_FOUND, ERROR_CODES.OFFSET_EXCEEDS_TOTAL);
+    }
+
+    const verses = totalVerses === 0 ? [] : await prismaClient.poemsVerses.findMany({
+        where: versesWhere,
+        orderBy: VERSES_SORT.get(sort) || VERSES_SORT.get('order'),
+        skip: offset,
+        take: limit,
+        select: VERSE_BASE_SELECT,
+    });
+
+    return {
+        poem,
+        verses: verses.map(mapPoemVerseBase),
+        pagination: buildPagination(offset, limit, totalVerses),
     };
 };

@@ -3,11 +3,11 @@ import { defineLimit, defineOffset } from '../middleware/pagination.middleware.j
 import { defineId } from '../middleware/identity.middleware.js';
 import { defineEra, defineCountry, defineGender, defineQuafia, defineSea, defineTopic, definePoemType, defineLineType } from '../middleware/catalog.middleware.js';
 import { defineSort, defineSearchQuery } from '../middleware/meta.middleware.js';
-import { getPoemById, getPoemContext, getPoemLines, getPoemList, getRandomPoem, getPoemExplanation, getPoemAudio } from '../controllers/poems.controller.js';
+import { getPoemById, getPoemContext, getPoemLines, getPoemList, getRandomPoem, getPoemExplanation, getPoemAudio, getPoemVerses } from '../controllers/poems.controller.js';
 import { catchWrapper } from '../utils/catchWrapper.js';
-import { POEM_DETAIL_LINES_LIMIT, POEM_LINES_LIMIT, POEMS_LIST_LIMIT } from '../constants/pagination.js';
-import { LINE_SEARCH_QUERY_MAX_LENGTH, POEM_SEARCH_QUERY_MAX_LENGTH } from '../constants/validation.js';
-import { LINES_SORT, POEMS_SORT } from '../constants/sort.js';
+import { POEM_DETAIL_LINES_LIMIT, POEM_LINES_LIMIT, POEMS_LIST_LIMIT, POEM_VERSES_LIMIT } from '../constants/pagination.js';
+import { LINE_SEARCH_QUERY_MAX_LENGTH, POEM_SEARCH_QUERY_MAX_LENGTH, VERSE_SEARCH_QUERY_MAX_LENGTH } from '../constants/validation.js';
+import { LINES_SORT, POEMS_SORT, VERSES_SORT } from '../constants/sort.js';
 import { defineBoolean } from '../middleware/boolean.middleware.js';
 import { BOOLEAN_MIDDLEWARE } from '../constants/boolean.js';
 
@@ -39,6 +39,12 @@ router.get('/:id/lines',
     catchWrapper(defineId('id', 'poem_id', true)), catchWrapper(defineLimit(POEM_LINES_LIMIT)), catchWrapper(defineOffset()),
     catchWrapper(defineSort(LINES_SORT)), catchWrapper(defineLineType()), catchWrapper(defineSearchQuery(LINE_SEARCH_QUERY_MAX_LENGTH)),
     catchWrapper(getPoemLines),
+);
+
+router.get('/:id/verses',
+    catchWrapper(defineId('id', 'poem_id', true)), catchWrapper(defineLimit(POEM_VERSES_LIMIT)), catchWrapper(defineOffset()),
+    catchWrapper(defineSort(VERSES_SORT)), catchWrapper(defineSearchQuery(VERSE_SEARCH_QUERY_MAX_LENGTH)),
+    catchWrapper(getPoemVerses),
 );
 
 router.get('/:id/explanation',

@@ -58,3 +58,27 @@ export const buildLineWhere = ({ poem_id, poet_id, era_id, country_id, gender, q
         ),
     };
 };
+
+export const buildVerseWhere = ({ poem_id, poet_id, era_id, country_id, gender, quafia_id, sea_id, topic_id, poem_type_id, q, has_audio, has_explanation }) => {
+    const poemsFilter = pruneUndefined({
+        id: poem_id, quafia_id, sea_id, topic_id, poem_type_id,
+        ...(has_audio !== undefined && {
+            poemAudio: has_audio ? { isNot: null } : { is: null },
+        }),
+        ...(has_explanation !== undefined && {
+            poemExplanations: has_explanation ? { isNot: null } : { is: null },
+        }),
+    });
+    const poetsFilter = pruneUndefined({ id: poet_id, era_id, country_id, gender });
+
+    return {
+        ...(poemsFilter && { poems: poemsFilter }),
+        ...(poetsFilter && { poets: poetsFilter }),
+        ...(q &&
+            (hasDiacritics(q) ?
+                { verse: { contains: q, mode: 'insensitive' } } :
+                { verse_nd: { contains: q, mode: 'insensitive' } }
+            )
+        ),
+    };
+};

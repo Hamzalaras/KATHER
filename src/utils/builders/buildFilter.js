@@ -18,6 +18,11 @@ export const buildLineFilters = (dbParams = {}) => ({
     line_type: dbParams.line_type,
 });
 
+export const buildVerseFilters = (dbParams = {}) => ({
+    ...buildPoemFilters(dbParams),
+    poem_id: dbParams.poem_id,
+});
+
 export const buildCommuneRawFilters = (rawParams = {}) => {
     const { era, country, quafia, sea, topic, sort, q, meta, gender } = rawParams;
     return { era, country, quafia, sea, topic, sort, q, meta, gender };
@@ -35,4 +40,9 @@ export const buildLineRawFilters = (rawParams = {}) => ({
     ...buildPoemRawFilters(rawParams),
     poem: rawParams.poem,
     lineType: rawParams.lineType,
+});
+
+export const buildVerseRawFilters = (rawParams = {}) => ({
+    ...buildPoemRawFilters(rawParams),
+    poem: rawParams.poem,
 });

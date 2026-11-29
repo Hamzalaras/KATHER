@@ -45,6 +45,7 @@ export const mapPoemBase = (poem) => ({
     }),
     created_at: poem.created_at,
     line_count: poem._count.poemsLines,
+    verse_count: poem._count.poemsVerses,
     has_explanation: Boolean(poem.poemExplanations),
     has_audio: Boolean(poem.poemAudio),
 });
@@ -80,4 +81,13 @@ export const mapPoemLineBase = (line) => ({
     line_type: line.line_type,
     order: line.order,
     created_at: line.created_at,
+});
+
+export const mapPoemVerseBase = (verse) => ({
+    id: verse.id,
+    verse: verse.verse,
+    verse_nd: verse.verse_nd,
+    order: verse.order,
+    is_free_verse: verse.is_free_verse,
+    created_at: verse.created_at,
 });

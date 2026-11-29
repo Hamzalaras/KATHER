@@ -4,12 +4,12 @@ import { randomSkip } from '../utils/randomSkip.js';
 import { ValidationError } from '../utils/errors/ApiError.js';
 import { DEFAULT_COUNT_TTL_SECONDS } from '../constants/cache.js';
 import { ENTITY_KEYS, RELATED_ITEMS_LIMIT } from '../constants/domain.js';
-import { LINES_SORT, POEMS_SORT, POETS_SORT } from '../constants/sort.js';
-import { POET_BASE_SELECT, POEM_BASE_SELECT, LINE_BASE_SELECT } from '../constants/select.js';
+import { LINES_SORT, POEMS_SORT, POETS_SORT, VERSES_SORT } from '../constants/sort.js';
+import { POET_BASE_SELECT, POEM_BASE_SELECT, LINE_BASE_SELECT, VERSE_BASE_SELECT } from '../constants/select.js';
 import { ERROR_CODES, NOT_FOUND_MESSAGES } from '../constants/errors.js';
 import { buildPagination } from '../utils/builders/buildMeta.js';
-import { buildPoetWhere, buildPoemWhere, buildLineWhere } from '../utils/builders/buildWhere.js';
-import { mapPoetBase, mapPoemBase, mapPoemLineBase } from '../utils/mappers.js';
+import { buildPoetWhere, buildPoemWhere, buildLineWhere, buildVerseWhere } from '../utils/builders/buildWhere.js';
+import { mapPoetBase, mapPoemBase, mapPoemLineBase, mapPoemVerseBase } from '../utils/mappers.js';
 import { catalogSources } from './catalog.service.js';
 import { CATALOG_GROUPS } from '../constants/catalog.js';
 
@@ -117,6 +117,7 @@ export const getPoetStats = async (poet_id) => {
     if (!poet) return null;
 
     const lineCountPromise = prismaClient.poemsLines.count({ where: { poet_id } });
+    const verseCountPromise = prismaClient.poemsVerses.count({ where: { poet_id } });
     
     const topTopicsPromise = prismaClient.poems.groupBy({
         by: ['topic_id'],
@@ -140,8 +141,8 @@ export const getPoetStats = async (poet_id) => {
         take: RELATED_ITEMS_LIMIT,
     });
 
-    const [linesCount, topTopics, topSeas] = await Promise.all([
-        lineCountPromise, topTopicsPromise, topSeasPromise
+    const [linesCount, versesCount, topTopics, topSeas] = await Promise.all([
+        lineCountPromise, verseCountPromise, topTopicsPromise, topSeasPromise
     ]);
 
     const [filteredTopTopics, filteredTopSeas] = 
@@ -161,6 +162,7 @@ export const getPoetStats = async (poet_id) => {
         poet: mapPoetBase(poet),
         poems_count: poet._count.poems,
         lines_count: linesCount,
+        verses_count: versesCount,
         top_topics: filteredTopTopics,
         top_seas: filteredTopSeas,
     };
@@ -208,6 +210,36 @@ export const getPoetLines = async ({ poet_id, sort, q, line_type, limit, offset 
     return {
         poet: mapPoetBase(poet),
         data: data.map(mapPoemLineBase),
+        pagination: buildPagination(offset, limit, total),
+    };
+};
+
+export const getPoetVerses = async ({ poet_id, sort, q, limit, offset }) => {
+    const poet = await prismaClient.poets.findUnique({
+        where: { id: poet_id },
+        select: POET_BASE_SELECT,
+    });
+
+    if (!poet) return null;
+
+    const versesWhere = buildVerseWhere({ q, poet_id });
+    const total = await getCachedCount(ENTITY_KEYS.POEMS_VERSES, DEFAULT_COUNT_TTL_SECONDS, versesWhere);
+
+    if (total !== null && total > 0 && offset >= total) {
+        throw new ValidationError(NOT_FOUND_MESSAGES.OFFSET_NOT_FOUND, ERROR_CODES.OFFSET_EXCEEDS_TOTAL);
+    }
+
+    const data = total === 0 ? [] : await prismaClient.poemsVerses.findMany({
+        where: versesWhere,
+        orderBy: VERSES_SORT.get(sort) ?? VERSES_SORT.get('id'),
+        skip: offset,
+        take: limit,
+        select: VERSE_BASE_SELECT,
+    });
+
+    return {
+        poet: mapPoetBase(poet),
+        data: data.map(mapPoemVerseBase),
         pagination: buildPagination(offset, limit, total),
     };
 };

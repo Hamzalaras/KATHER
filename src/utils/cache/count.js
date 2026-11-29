@@ -6,7 +6,7 @@ import stringify from 'fast-stable-stringify';
 import { DEFAULT_COUNT_TTL_SECONDS } from '../../constants/cache.js';
 import { ENTITY_KEYS } from '../../constants/domain.js';
 
-const VALID_TABLES = new Set([ENTITY_KEYS.POETS, ENTITY_KEYS.POEMS, ENTITY_KEYS.POEMS_LINES]);
+const VALID_TABLES = new Set([ENTITY_KEYS.POETS, ENTITY_KEYS.POEMS, ENTITY_KEYS.POEMS_LINES, ENTITY_KEYS.POEMS_VERSES]);
 
 const inFlight = new Map();
 
