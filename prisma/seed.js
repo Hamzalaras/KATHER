@@ -41,6 +41,10 @@ const main = async () => {
         console.log('6  Seeding PoemsAudio...');
         const audioCount = await insertAudio(prisma);
 
+        console.log('Refreshing views...');
+        await prisma.$executeRawUnsafe('REFRESH MATERIALIZED VIEW CONCURRENTLY poems_verses;');
+        console.log('Refreshed.');
+
         console.log('=== Seed complete ===');
         console.log(`Summary:\n Meta: ${metaCount}\n Poets: ${poetsCount}\n Poems: ${poemsCount}\n Lines: ${linesCount}\n Explanations: ${explanationsCount}\n Audio: ${audioCount}`);
     } catch (error) {

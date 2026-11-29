@@ -5,6 +5,7 @@ export const V1_RESOURCE_PATHS = {
 	POEMS: '/v1/poems',
 	LINES: '/v1/lines',
 	CATALOG: '/v1/catalog',
+	VERSES: '/v1/verses',
 };
 
 export const RESPONSE_STATUS = {

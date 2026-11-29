@@ -23,6 +23,7 @@ import poetRouter from './routes/poets.route.js';
 import poemsRouter from './routes/poems.route.js';
 import lineRouter from './routes/lines.route.js';
 import catalogRouter from './routes/catalog.route.js';
+import versesRouter from './routes/verses.route.js';
 import systemRouter from './routes/system.route.js';
 import metricsRouter from './routes/metrics.route.js';
 import { API_PREFIX_V1, RATE_LIMIT_MAX_REQUESTS, RATE_LIMIT_WINDOW_MS, V1_RESOURCE_PATHS } from './constants/http.js';
@@ -171,6 +172,8 @@ app.use('/lines', lineRouter);
 app.use(V1_RESOURCE_PATHS.LINES, lineRouter);
 app.use(V1_RESOURCE_PATHS.CATALOG, catalogRouter);
 app.use('/catalog', catalogRouter);
+app.use('/verses', versesRouter);
+app.use(V1_RESOURCE_PATHS.VERSES, versesRouter);
 
 app.use(errorMiddleware);
 export default app;

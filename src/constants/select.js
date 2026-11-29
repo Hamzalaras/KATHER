@@ -32,6 +32,7 @@ export const POEM_BASE_SELECT = {
     _count: {
         select: {
             poemsLines: true,
+            poemsVerses: true,
         },
     },
     poemExplanations: { select: { poem_id: true, } },
@@ -70,5 +71,14 @@ export const LINE_BASE_SELECT = {
     content_nd: true,
     line_type: true,
     order: true,
+    created_at: true,
+};
+
+export const VERSE_BASE_SELECT = {
+    id: true,
+    verse: true,
+    verse_nd: true,
+    order: true,
+    is_free_verse: true,
     created_at: true,
 };
