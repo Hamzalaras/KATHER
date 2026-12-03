@@ -40,7 +40,7 @@ export const getVersesList = async ({ limit, offset, meta, q, sort, ...filters }
     const fetchLimit = shouldRunCount ? limit : limit + 1;
     const data = total === 0 ? [] : await prismaClient.poemsVerses.findMany({
         where,
-        orderBy: VERSES_SORT.get(sort) ?? VERSES_SORT.get('poem_id'),
+        orderBy: [(VERSES_SORT.get(sort) ?? VERSES_SORT.get('poem_id')), VERSES_SORT.get('id')],
         skip: offset,
         take: fetchLimit,
         select: VERSE_SELECT,
