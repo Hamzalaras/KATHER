@@ -36,7 +36,7 @@ export const getPoetsList = async ({ era_id, country_id, gender, q, meta, sort, 
     const fetchLimit = shouldRunCount ? limit : limit + 1;
     const data = total === 0 ? [] : await prismaClient.poets.findMany({
         where,
-        orderBy: POETS_SORT.get(sort) ?? POETS_SORT.get('eng_name'),
+        orderBy: [(POETS_SORT.get(sort) ?? POETS_SORT.get('id')), POETS_SORT.get('id')],
         skip: offset,
         take: fetchLimit,
         select: POET_BASE_SELECT,
@@ -95,7 +95,7 @@ export const getPoetPoems = async ({ poet_id, offset, limit, sort, ...filters })
 
     const data = totalPoems === 0 ? [] : await prismaClient.poems.findMany({
         where: poemWhere,
-        orderBy: POEMS_SORT.get(sort) ?? POEMS_SORT.get('order'),
+        orderBy: [(POEMS_SORT.get(sort) ?? POEMS_SORT.get('order')), POEMS_SORT.get('id')],
         skip: offset,
         take: limit,
         select: POEM_BASE_SELECT,
@@ -201,7 +201,7 @@ export const getPoetLines = async ({ poet_id, sort, q, line_type, limit, offset 
 
     const data = total === 0 ? [] : await prismaClient.poemsLines.findMany({
         where: linesWhere,
-        orderBy: LINES_SORT.get(sort) ?? LINES_SORT.get('id'),
+        orderBy: [(LINES_SORT.get(sort) ?? LINES_SORT.get('order')), LINES_SORT.get('id')],
         skip: offset,
         take: limit,
         select: LINE_BASE_SELECT,
@@ -231,7 +231,7 @@ export const getPoetVerses = async ({ poet_id, sort, q, limit, offset }) => {
 
     const data = total === 0 ? [] : await prismaClient.poemsVerses.findMany({
         where: versesWhere,
-        orderBy: VERSES_SORT.get(sort) ?? VERSES_SORT.get('id'),
+        orderBy: [(VERSES_SORT.get(sort) ?? VERSES_SORT.get('order')), VERSES_SORT.get('id')],
         skip: offset,
         take: limit,
         select: VERSE_BASE_SELECT,
